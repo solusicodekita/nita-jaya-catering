@@ -103,7 +103,7 @@
                                                     onblur="totalHargaItem(this)" value="0">
                                             </td>
                                             <td>
-                                                <input type="text" class="form-control quantity" name="item[1][quantity]"
+                                                <input type="text" class="form-control desimal quantity" name="item[1][quantity]"
                                                     id="quantity" onblur="totalHargaItem(this)" placeholder="..."
                                                     autocomplete="off">
                                             </td>
@@ -159,14 +159,16 @@
                 getHargaSatuan($('.select2-item')[0]);
             }
 
-            $(".desimal").keypress(function(e) {
+            // Menerima angka, titik (.), dan koma (,) untuk desimal
+            $(document).on('keypress', '.desimal', function(e) {
                 var charCode = (e.which) ? e.which : event.keyCode;
                 var value = $(this).val();
-                if (charCode > 31 && (charCode < 48 || charCode > 57) && charCode != 46) {
+                // 44 = koma (,), 46 = titik (.)
+                if (charCode > 31 && (charCode < 48 || charCode > 57) && charCode != 46 && charCode != 44) {
                     return false;
                 }
-                // Memastikan hanya ada satu titik
-                if (charCode == 46 && value.indexOf('.') !== -1) {
+                // Memastikan hanya ada satu tanda pemisah desimal (. atau ,)
+                if ((charCode == 46 || charCode == 44) && (value.indexOf('.') !== -1 || value.indexOf(',') !== -1)) {
                     return false;
                 }
                 return true;
@@ -274,10 +276,15 @@
 
         function totalHargaItem(obj) {
             let harga_satuan = $(obj).parents('tr').find('.harga_satuan').val().replace(/\./g, '');
-            harga_satuan = harga_satuan.replace(',', '.');
-            let quantity = $(obj).parents('tr').find('.quantity').val();
+            harga_satuan = parseFloat(harga_satuan.replace(',', '.')) || 0;
+            let rawQty = $(obj).parents('tr').find('.quantity').val() || '';
+            let qtyClean = rawQty.toString().trim();
+            if (qtyClean.indexOf(',') !== -1) {
+                qtyClean = qtyClean.replace(/\./g, '').replace(',', '.');
+            }
+            let quantity = parseFloat(qtyClean) || 0;
             let total_harga = 0;
-            if (harga_satuan != '' && quantity != '') {
+            if (harga_satuan > 0 && quantity > 0) {
                 total_harga = harga_satuan * quantity;
                 total_harga = parseFloat(total_harga);
 

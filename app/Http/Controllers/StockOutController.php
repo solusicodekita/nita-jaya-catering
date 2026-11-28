@@ -84,7 +84,7 @@ class StockOutController extends Controller
                     'stock_transaction_id' => $stock->id,
                     'item_id' => $value['item_id'],
                     'warehouse_id' => $value['warehouse_id'],
-                    'quantity' => SettingHelper::parseIdNumber($value['quantity']),
+                    'quantity' => SettingHelper::parseQuantity($value['quantity']),
                     'harga_satuan' => SettingHelper::parseIdNumber($value['harga_satuan']),
                     'total_harga' => SettingHelper::parseIdNumber($value['total_harga_item']),
                     'description' => $value['description'],

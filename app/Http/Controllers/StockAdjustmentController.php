@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helper\SettingHelper;
 use App\Models\Item;
 use App\Models\Stock;
 use App\Models\StockTransaction;
@@ -122,6 +123,13 @@ class StockAdjustmentController extends Controller
     {
         try {
             DB::beginTransaction();
+
+            if ($request->has('jumlah_adjustment')) {
+                $request->merge([
+                    'jumlah_adjustment' => SettingHelper::parseQuantity($request->jumlah_adjustment)
+                ]);
+            }
+
             $request->validate([
                 'item_id' => 'required',
                 'warehouse_id' => 'required',
@@ -188,6 +196,12 @@ class StockAdjustmentController extends Controller
             if ($stockTransactionDetail->stockTransaction->is_verifikasi_adjustment == 1) {
                 return redirect()->route('admin.adjustment_stock.index')
                     ->with('error', 'Data yang sudah diverifikasi tidak dapat diedit');
+            }
+
+            if ($request->has('jumlah_adjustment')) {
+                $request->merge([
+                    'jumlah_adjustment' => SettingHelper::parseQuantity($request->jumlah_adjustment)
+                ]);
             }
 
             $request->validate([

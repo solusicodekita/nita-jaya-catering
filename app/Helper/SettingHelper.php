@@ -131,4 +131,57 @@ class SettingHelper
 
         return (float)$val;
     }
+
+    public static function parseQuantity($val)
+    {
+        if (is_null($val) || $val === '') {
+            return 0.0;
+        }
+        if (is_int($val) || is_float($val)) {
+            return (float)$val;
+        }
+
+        $val = trim((string)$val);
+        $val = preg_replace('/[^\d\.,\-]/', '', $val);
+        if ($val === '' || $val === '-') {
+            return 0.0;
+        }
+
+        // Jika ada titik dan koma sekaligus (misal 1.250,50 atau 1,250.50)
+        if (strpos($val, '.') !== false && strpos($val, ',') !== false) {
+            if (strrpos($val, ',') > strrpos($val, '.')) {
+                // Format Indonesia: 1.250,50 -> 1250.50
+                $val = str_replace('.', '', $val);
+                $val = str_replace(',', '.', $val);
+            } else {
+                // Format Standar/US: 1,250.50 -> 1250.50
+                $val = str_replace(',', '', $val);
+            }
+            return (float)$val;
+        }
+
+        // Jika hanya ada koma (misal: '47,01' atau '150,11')
+        if (strpos($val, ',') !== false) {
+            if (substr_count($val, ',') > 1) {
+                // Lebih dari 1 koma sebagai pemisah ribuan
+                $val = str_replace(',', '', $val);
+            } else {
+                // 1 koma sebagai pemisah desimal
+                $val = str_replace(',', '.', $val);
+            }
+            return (float)$val;
+        }
+
+        // Jika hanya ada titik (misal: '47.009' atau '1.000.000')
+        if (strpos($val, '.') !== false) {
+            if (substr_count($val, '.') > 1) {
+                // Lebih dari 1 titik sebagai pemisah ribuan
+                $val = str_replace('.', '', $val);
+            }
+            // 1 titik di quantity SELALU diperlakukan sebagai desimal (jangan hapus titik 3 digit)
+            return (float)$val;
+        }
+
+        return (float)$val;
+    }
 }

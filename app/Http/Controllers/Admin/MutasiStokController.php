@@ -124,6 +124,16 @@ class MutasiStokController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->has('items') && is_array($request->items)) {
+            $items = $request->items;
+            foreach ($items as $k => $v) {
+                if (isset($v['quantity'])) {
+                    $items[$k]['quantity'] = \App\Helper\SettingHelper::parseQuantity($v['quantity']);
+                }
+            }
+            $request->merge(['items' => $items]);
+        }
+
         $request->validate([
             'from_warehouse_id' => 'required|exists:warehouses,id',
             'to_warehouse_id' => 'required|exists:warehouses,id|different:from_warehouse_id',
@@ -150,7 +160,7 @@ class MutasiStokController extends Controller
 
         foreach ($request->items as $index => $itemData) {
             $item_id = $itemData['item_id'];
-            $quantity = \App\Helper\SettingHelper::parseIdNumber($itemData['quantity']);
+            $quantity = \App\Helper\SettingHelper::parseQuantity($itemData['quantity']);
             $item = Item::find($item_id);
 
             // 1. UPDATE MASTER ITEM JIKA ADA INPUT KONVERSI DINAMIS

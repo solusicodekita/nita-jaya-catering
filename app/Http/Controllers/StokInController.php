@@ -83,7 +83,7 @@ class StokInController extends Controller
             ]);
 
             foreach ($request->item as $value) {
-                $qtyParsed = SettingHelper::parseIdNumber($value['quantity']);
+                $qtyParsed = SettingHelper::parseQuantity($value['quantity']);
                 $hargaParsed = SettingHelper::parseIdNumber($value['harga_satuan']);
                 $totalParsed = SettingHelper::parseIdNumber($value['total_harga_item']);
 

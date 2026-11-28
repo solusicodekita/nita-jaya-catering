@@ -87,15 +87,14 @@
             });
         });
 
-        // Fungsi untuk memvalidasi input hanya menerima angka desimal
-        $(".desimal").keypress(function(e) {
+        // Fungsi untuk memvalidasi input hanya menerima angka desimal (titik dan koma)
+        $(document).on('keypress', '.desimal', function(e) {
             var charCode = (e.which) ? e.which : event.keyCode;
             var value = $(this).val();
-            if (charCode > 31 && (charCode < 48 || charCode > 57) && charCode != 46) {
+            if (charCode > 31 && (charCode < 48 || charCode > 57) && charCode != 46 && charCode != 44) {
                 return false;
             }
-            // Memastikan hanya ada satu titik
-            if (charCode == 46 && value.indexOf('.') !== -1) {
+            if ((charCode == 46 || charCode == 44) && (value.indexOf('.') !== -1 || value.indexOf(',') !== -1)) {
                 return false;
             }
             return true;
